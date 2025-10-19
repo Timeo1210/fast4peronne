@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="fr" class="">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Le Péronne — Jeu de dés d’apéro 🎲</title>
+  <meta name="description"
+    content="Le Péronne : jeu de dés d’ambiance. 2 dés, des combos simples, des règles fun. Lance, annonce la combo, et amuse-toi !" />
+  <meta name="theme-color" content="#ffffff" />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Le Péronne — Jeu de dés 🎲">
+  <meta property="og:description"
+    content="2 dés, des combos simples, des règles fun. Lance, annonce la combo, et amuse-toi !">
+  <meta property="og:url" content="https://peronne.exnihilo.place/">
+  <meta property="og:locale" content="fr_FR">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Le Péronne — Jeu de dés 🎲">
+  <meta name="twitter:description"
+    content="2 dés, des combos simples, des règles fun. Lance, annonce la combo, et amuse-toi !">
+
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ["Inter", "ui-sans-serif", "system-ui"] },
+          colors: { ink: "#0f172a", soft: "#111827", brand: "#22c55e" },
+          boxShadow: { glow: "0 0 0 4px rgb(34 197 94 / 12%)" },
+        }
+      }
+    }
+  </script>
+
+  <!-- GSAP + Confetti -->
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+
+<body class="bg-slate-50 text-slate-900 dark:bg-ink dark:text-white antialiased">
+  <main class="min-h-dvh flex flex-col">
+    <!-- Header -->
+    <header class="px-5 pt-6 pb-3 flex items-center justify-between">
+      <h1 class="text-xl font-extrabold tracking-tight">Le Péronne</h1>
+      <div class="flex items-center gap-2">
+        <button id="openRulesBtn" class="btn-ghost">Règles</button>
+        <button id="shareBtn" class="btn-ghost" aria-label="Partager">Partager</button>
+        <button id="themeToggle" class="btn-ghost" aria-label="Basculer le thème">☀️</button>
+      </div>
+    </header>
+
+    <!-- Dice area -->
+    <section class="flex-1 flex flex-col items-center justify-center gap-6 px-5">
+      <div id="diceBoard"
+        class="dice-board w-full max-w-[480px] aspect-[1.2/1] rounded-3xl bg-gradient-to-b from-white to-slate-100 dark:from-soft dark:to-ink p-5 shadow-2xl border border-slate-200 dark:border-white/10 relative overflow-hidden">
+        <div
+          class="absolute inset-0 pointer-events-none select-none opacity-[0.05] bg-[radial-gradient(circle_at_50%_0%,_black,_transparent_60%)] dark:opacity-[0.04]">
+        </div>
+        <div class="h-full flex items-center justify-between">
+          <div id="dieA" class="die"></div>
+          <div id="dieB" class="die"></div>
+        </div>
+      </div>
+
+      <div class="w-full max-w-[480px] flex items-center gap-3">
+        <button id="rollBtn"
+          class="flex-1 py-4 rounded-2xl bg-brand text-black font-bold text-lg active:scale-[0.99] transition shadow-glow">Lancer
+          🎲</button>
+      </div>
+
+      <div class="w-full max-w-[480px]">
+        <div id="resultCard"
+          class="result-card hidden mt-2 p-4 rounded-2xl bg-slate-100 border border-slate-200 text-slate-900 dark:bg-white/5 dark:border-white/10 dark:text-white">
+          <div id="comboTitle" class="text-base font-semibold">—</div>
+          <p id="comboText" class="text-sm opacity-80 mt-1">—</p>
+        </div>
+      </div>
+
+      <div class="w-full max-w-[480px] grid grid-cols-2 gap-2 text-xs">
+        <label
+          class="flex items-center gap-2 bg-white border border-slate-200 rounded-xl px-3 py-2 dark:bg-white/5 dark:border-white/10">
+          <input id="toggleSound" type="checkbox" class="accent-emerald-600" checked>
+          Sons
+        </label>
+        <label
+          class="flex items-center gap-2 bg-white border border-slate-200 rounded-xl px-3 py-2 dark:bg-white/5 dark:border-white/10">
+          <input id="toggleVibe" type="checkbox" class="accent-emerald-600" checked>
+          Vibration
+        </label>
+      </div>
+    </section>
+
+    <!-- Rules Modal -->
+    <div id="rulesModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
+      <div class="modal-backdrop" data-close></div>
+      <div class="modal-panel">
+        <!-- header sticky -->
+        <div class="modal-header">
+          <h2 id="rulesTitle" class="text-lg font-extrabold">Règles du jeu</h2>
+          <button class="btn-ghost" data-close aria-label="Fermer">✖</button>
+        </div>
+
+        <!-- body scrollable -->
+        <div class="modal-body">
+          <section class="space-y-2">
+            <p>Il te faut <strong>2 dés</strong> et un peu de mémoire.</p>
+          </section>
+
+          <section class="space-y-2">
+            <h3 class="font-semibold">Combinaisons principales</h3>
+            <ul class="list-none space-y-2">
+              <li>👑 <strong>2-1 → Tu es le Péronne</strong> : bois ton verre <em>cul-sec</em>. Ensuite, à chaque fois
+                qu’un <strong>3</strong> sort, <em>tu bois</em>.</li>
+              <li>👍 <strong>5-2 → Pouce sur le front</strong> : le dernier à mettre son pouce sur le front boit.</li>
+              <li>🖐️ <strong>6-2 → Main derrière la tête</strong> : le dernier à mettre sa main derrière la tête boit.
+              </li>
+              <li>😈 <strong>4-1 → CATIN</strong> : celui qui a lancé boit.</li>
+              <li>🍻 <strong>5-1 → APÉRO</strong> : tout le monde boit.</li>
+            </ul>
+          </section>
+
+          <section class="space-y-2">
+            <h3 class="font-semibold">Doubles</h3>
+            <ul class="list-none space-y-2">
+              <li>Sur un <strong>double</strong>, tu <strong>distribues</strong> autant de gorgées que la valeur du dé
+                (ex. double 5 → 5 gorgées) puis <strong>tu rejoues</strong>.</li>
+              <li><strong>3 doubles de suite</strong> → invente une <strong>nouvelle règle</strong> !</li>
+              <li>👑 <strong>6-6 → Roi/Règle de cour</strong> : la personne devient le <em>Roi</em>. Tout le monde la
+                vouvoie et la respecte sinon tu bois.</li>
+            </ul>
+          </section>
+        </div>
+
+        <!-- footer sticky -->
+        <div class="modal-footer">
+          <button class="px-3 py-2 rounded-xl bg-brand text-black font-semibold" data-close>J’ai compris</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script defer src="./app.js"></script>
+</body>
+
+</html>

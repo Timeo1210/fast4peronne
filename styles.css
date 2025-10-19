@@ -1,0 +1,216 @@
+/* ====== Thème & bases ====== */
+:root {
+  --dur-roll: 0.8s; /* anim +0.2s */
+  --panel-bg: #ffffff;
+  --panel-border: rgba(2, 6, 23, 0.08);
+  --panel-text: #0f172a;
+}
+html.dark {
+  --panel-bg: linear-gradient(180deg, #0f172a 0%, #0b1223 100%);
+  --panel-border: rgba(255, 255, 255, 0.08);
+  --panel-text: #ffffff;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+html,
+body {
+  height: 100%;
+}
+
+/* ====== Boutons polis ====== */
+.btn-ghost {
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--panel-border);
+  background: rgba(255, 255, 255, 0.96);
+  color: #0f172a;
+  font-size: 13px;
+  line-height: 1;
+  transition:
+    transform 0.08s ease,
+    background 0.15s ease,
+    border-color 0.15s ease,
+    opacity 0.15s ease;
+  box-shadow: 0 1px 0 rgba(2, 6, 23, 0.05);
+}
+.btn-ghost:hover {
+  opacity: 0.9;
+}
+.btn-ghost:active {
+  transform: translateY(1px);
+}
+html.dark .btn-ghost {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  box-shadow: none;
+}
+
+/* ====== Dés (plus clairs en light) ====== */
+.die {
+  width: 42%;
+  aspect-ratio: 1/1;
+  background: radial-gradient(100% 100% at 50% 30%, #ffffff 0%, #eef2f7 60%, #e5e7eb 100%);
+  border-radius: 22%;
+  border: 1px solid rgba(2, 6, 23, 0.08);
+  box-shadow:
+    inset 0 6px 24px rgba(255, 255, 255, 0.8),
+    inset 0 -12px 28px rgba(0, 0, 0, 0.08),
+    0 10px 30px rgba(0, 0, 0, 0.06);
+  position: relative;
+  display: grid;
+  place-items: center;
+  transform: translateZ(0);
+  will-change: transform, filter;
+}
+html.dark .die {
+  background: radial-gradient(100% 100% at 50% 30%, #121826 0%, #0b1020 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    inset 0 4px 20px rgba(255, 255, 255, 0.06),
+    inset 0 -10px 25px rgba(0, 0, 0, 0.5),
+    0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+.pip-grid {
+  width: 72%;
+  aspect-ratio: 1/1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6%;
+}
+.pip {
+  width: 100%;
+  aspect-ratio: 1/1;
+  border-radius: 50%;
+  background: radial-gradient(100% 100% at 30% 30%, #111827 0%, #334155 40%, #64748b 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 2px 4px rgba(0, 0, 0, 0.15);
+  opacity: 0;
+  transform: scale(0.7);
+}
+html.dark .pip {
+  background: radial-gradient(100% 100% at 30% 30%, #fff 0%, #dbeafe 40%, #9ca3af 100%);
+}
+.pip.on {
+  opacity: 1;
+  transform: scale(1);
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease;
+}
+
+/* Roll animation */
+.roll-anim {
+  animation: roll var(--dur-roll) cubic-bezier(0.25, 0.9, 0.25, 1);
+}
+@keyframes roll {
+  0% {
+    transform: rotate(-8deg) translateY(0) scale(1);
+    filter: brightness(1);
+  }
+  35% {
+    transform: rotate(12deg) translateY(-6px) scale(1.04);
+    filter: brightness(1.06);
+  }
+  70% {
+    transform: rotate(-6deg) translateY(3px) scale(0.995);
+    filter: brightness(0.98);
+  }
+  100% {
+    transform: rotate(0deg) translateY(0) scale(1);
+    filter: brightness(1);
+  }
+}
+
+/* ====== Modale (mobile-friendly, no overflow) ====== */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+}
+.modal.hidden {
+  display: none;
+}
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(3px);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.modal-panel {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) scale(0.96);
+  width: min(92vw, 520px);
+  max-height: min(92vh, 86dvh);
+  background: var(--panel-bg);
+  color: var(--panel-text);
+  border: 1px solid var(--panel-border);
+  border-radius: 20px;
+  padding: 0; /* géré par header/body/footer */
+  box-shadow: 0 20px 80px rgba(0, 0, 0, 0.15);
+  opacity: 0;
+  transition:
+    opacity 0.22s ease,
+    transform 0.22s ease;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.modal.show .modal-backdrop {
+  opacity: 1;
+}
+.modal.show .modal-panel {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+/* header/footer sticky */
+.modal-header,
+.modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--panel-bg);
+  border-bottom: 1px solid var(--panel-border);
+}
+.modal-footer {
+  border-top: 1px solid var(--panel-border);
+  border-bottom: 0;
+  justify-content: flex-end;
+  padding-bottom: calc(14px + env(safe-area-inset-bottom, 0));
+}
+.modal-body {
+  padding: 14px 16px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+.modal-body p,
+.modal-body li {
+  color: var(--panel-text);
+  opacity: 0.9;
+}
+
+/* ====== Carte résultat ====== */
+.result-card.show {
+  animation: inCard 0.24s ease;
+}
+@keyframes inCard {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
